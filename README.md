@@ -11,7 +11,7 @@
 | Phần việc | Người phụ trách đề xuất | Đang sửa | Việc tiếp theo |
 |---|---|---|---|
 | PLC và tính toán | Codex | Trống | P01. Sửa hệ số tích lũy, kiểm tra hai cặp thanh ghi ở cuối ca. |
-| Thiết kế giao diện | Antigravity | Trống | H01. Chuẩn bị bố cục bốn màn, ưu tiên đọc nhanh trên khung 640 × 480. |
+| Thiết kế giao diện | Antigravity | Trống | H01. Thử GT2512-WXTBD 1280 × 800 trên bản sao, kiểm tra Logging và Trend trước khi chốt. |
 | Tích hợp và kiểm thử | Người nhận phiên tích hợp | Trống | I01. Dùng một cảnh báo thử xác nhận và mở lại một lượt đã lưu trên GOT. |
 
 **Quy tắc làm chung**
@@ -33,8 +33,8 @@
 
 ### PLC và kịch bản
 
-- [ ] **P01** Sửa điện tích lũy. Tại D128 cộng mẫu công suất theo W mỗi 15 phút, đổi ra 0,01 kWh bằng phép chia nguyên `(D128 + 20) / 40`. Đọc BIN32 ở D150 và D156 sau hai ca, mục tiêu lần lượt 90440 và 61499. Lưu ảnh GX Monitor.
-- [ ] **P02** Đồng bộ nguồn tạo Ladder, CSV, project GX và bảng tag. Bổ sung chỉ số đồng hồ điện, nước, khí từng khu và đỉnh công suất toàn mô hình. Giữ riêng kết quả hai ca hợp lệ.
+- [ ] **P01** Sửa điện tích lũy, kiểm tra D120 = 114677 W tại 634 CFM sau khi bỏ chặn 625 ở D246. Tại D128 cộng mẫu công suất theo W mỗi 15 phút, đổi ra 0,01 kWh bằng phép chia nguyên `(D128 + 20) / 40`. Đọc BIN32 ở D150 và D156 sau hai ca, mục tiêu lần lượt 90440 và 61499. Lưu ảnh GX Monitor.
+- [ ] **P02** Thêm 8 mức theo giờ ở mục 13 của kế hoạch, đối chiếu 36 bước mỗi lượt. Đồng bộ nguồn tạo Ladder, CSV, project GX và bảng tag. Bổ sung chỉ số đồng hồ điện, nước, khí từng khu và đỉnh công suất toàn mô hình. Giữ riêng kết quả hai ca hợp lệ.
 - [ ] **P03** Hoàn thành AUTO DEMO và MANUAL TEST. Chặn chuyển máy ở 525 CFM, cho phép ở 425 CFM sau một bước ổn định. Tái rò lên 525 CFM phải gọi dự phòng.
 - [ ] **P04** Thử tải rèn tăng 20 kW lúc 625 CFM. Kiểm tra phát và hồi cảnh báo đỉnh điện, rò khí, nước, PF thấp và vượt công suất khí. Chạy lại lượt sự cố để bắt lỗi cờ cũ.
 
@@ -64,6 +64,20 @@
 
 ## Kịch bản đã chốt để triển khai
 
+### Lịch tự động mới cho Before và After
+
+**Đã tính thử, chưa nạp PLC.** Dùng dạng biến thiên của [đồ thị khí nén CAA, tr. 11](https://www.compressedairalliance.com/wp-content/uploads/Sample-Measurement-Report.pdf#page=11), báo cáo mẫu tháng 10/2021. Nhóm chuẩn hóa cho nền rèn trung bình 300 CFM. Lịch bên dưới là mô phỏng, mức trung bình toàn trạm theo SIFCO.
+
+| Giờ bắt đầu | 08 | 09 | 10 | 11 | 12 | 13 | 14 | 15 | 16 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Nền rèn D116 (CFM) | 309 | 298 | 303 | 281 | 0 | 299 | 309 | 306 | 295 |
+| Before (CFM) | 634 | 623 | 628 | 606 | 0 | 624 | 634 | 631 | 620 |
+| After (CFM) | 434 | 423 | 428 | 406 | 0 | 424 | 434 | 431 | 420 |
+
+Một lần START cho mỗi lượt. Đổi mức sau 4 bước, dừng lúc 17:00. Khi sản xuất, D109 = D100 − D116 − 125. Khi nghỉ, D109 bằng 0. Kiểm tra mức đỉnh 179,68 kW toàn mô hình ở Before và 434 CFM ở After. Giữ bài thử sự cố tách riêng.
+
+### Sự cố với nền cố định 300 + 125 CFM
+
 Dùng một mô hình với hai ca chuẩn và một lượt sự cố. Nhóm chọn lịch 08:00–12:00 và 13:00–17:00, mỗi mẫu đại diện 15 phút, timer đặt 2 giây. AUTO DEMO và MANUAL TEST cùng dùng logic chuyển máy và alarm.
 
 CA1 ước tính hai biện pháp tiết kiệm được 100 CFM mỗi biện pháp. CA2, phương án 1, yêu cầu giảm ít nhất 200 CFM trước khi chuyển sang máy nén giải nhiệt bằng gió khoảng 450 CFM. Ở 525 CFM, một máy thiếu 75 CFM. Ở 425 CFM, một máy còn dư 25 CFM. Mô hình giả định trạm đáp ứng đủ nhu cầu khi gọi dự phòng.
@@ -82,8 +96,9 @@ Số liệu gốc lấy từ [SIFCO, CA1 và CA2, tr. 71–78](https://www.acade
 
 | Chỉ tiêu trạm trong 8 giờ sản xuất | Before | After | Nguồn kiểm tra |
 |---|---:|---:|---|
-| Điện dự kiến trên PLC | 904,40 kWh | 614,99 kWh | Mô hình, chờ P01 xác nhận |
-| Điện tính từ file GOT thử | 904,40 kWh | 614,96 kWh | 36 mẫu mỗi lượt, công suất đến 0,01 kW |
+| Điện dự kiến trên PLC | 904,40 kWh | 614,99 kWh | Chờ P01 và P02 xác nhận |
+| Điện tính từ file GOT thử cũ (tải phẳng) | 904,40 kWh | 614,96 kWh | 36 mẫu mỗi lượt, công suất đến 0,01 kW |
+| Điện dự kiến từ log theo giờ mới | 904,35 kWh | 614,95 kWh | Nếu vẫn cắt phần lẻ dưới 0,01 kW |
 | Khí nén | 300.000 ft³ | 204.000 ft³ | File GOT thử |
 | Nước giải nhiệt | 90,85 m³ | 0 m³ | File GOT thử |
 
@@ -94,7 +109,7 @@ Chênh lệch 0,03 kWh ở lượt After đến từ độ phân giải công su
 | Mục đích | Đường dẫn tương đối |
 |---|---|
 | Kế hoạch triển khai và kiểm thử | `SIFCO/Ke_hoach_SIFCO.md` và bản in `SIFCO/output/pdf/Ke_hoach_SIFCO.pdf` |
-| Giả định và số liệu gốc | `KICH_BAN_SIFCO.md`, `SIFCO_Plant_Wide_Assessment.pdf` |
+| Giả định và số liệu gốc | `KICH_BAN_SIFCO.md`, `SIFCO_Plant_Wide_Assessment.pdf`, `SIFCO/CAA_Measurement_Report_2021.pdf` |
 | PLC | `SIFCO/FX3U_SIFCO.gxw`, `SIFCO/Ladder_SIFCO.csv`, `SIFCO/build_ladder.py` |
 | GOT | `SIFCO/GOT_SIFCO.GTX` |
 | Kiểm tra và đối chiếu | `SIFCO/Historian_GOT/`, `SIFCO/read_history.py`, `SIFCO/Bang_Before_After.csv`, `SIFCO/Bang_Tag_Alarm.md` |
@@ -107,5 +122,6 @@ Mô phỏng chạy bằng bộ Mitsubishi. Hai tệp Python hỗ trợ chuẩn b
 |---|---|---|---|
 | 15/12/2026 | Codex | Lượt thử có `SIFCO_0001.TXT` và `SIFCO_0002.TXT` trong thư mục lịch sử. Đã kiểm tra đủ bước 0–35. | Kiểm tra công thức tích lũy. |
 | 15/12/2026 | Codex | Rà lại CSV, phát hiện phép chia điện đang dùng 40000 thay vì 40. Ghi kế hoạch và tiêu chí nghiệm thu. | P01 và H01 có thể làm song song. I01 cần phiên simulator riêng. |
+| 15/12/2026 | Codex | Thêm biểu đồ và 8 mức giờ vào kịch bản và kế hoạch mục 13. Hai tổng ngày giữ nguyên, cập nhật đỉnh và tổng sáng, chiều. | P01, P02. Chạy lại hai ca để xác minh. |
 
 Khi kết thúc phiên, thêm một dòng với ngày, tên, mã việc, kết quả thực tế, bằng chứng và việc tiếp theo. Nếu còn lỗi, ghi cách tái hiện để người nhận có thể tiếp tục ngay.
