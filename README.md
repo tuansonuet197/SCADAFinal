@@ -1,8 +1,8 @@
 # Đề tài 26 · SCADA quản lý năng lượng đa nguồn
 
-**Đã chạy thử hai ca trên Mitsubishi và ghi lịch sử.** Việc tiếp theo là sửa và kiểm chứng tổng điện năng trên FX3U trước khi nối màn hình so sánh.
+**Ưu tiên Structured Ladder/FBD cho FX3U.** Việc đầu tiên là thử P00 trên project riêng với một màn GOT. Hai ca từng ghi lịch sử dùng bản Ladder cũ. Bản mới chưa biên dịch hoặc chạy thử.
 
-*Cập nhật ngày 15/12/2026 · Codex · Có thể nhận việc P01 và H01.*
+*Cập nhật ngày 15/12/2026 · Codex · Có thể nhận P00 và phác bố cục H01 song song.*
 
 Đây là bảng tiến độ chung cho người thực hiện, Codex và Antigravity. Các tên tệp bên dưới tính từ thư mục SCADA trên máy làm đồ án. Kế hoạch chi tiết nằm tại `SIFCO/Ke_hoach_SIFCO.md`. Bảng này theo dõi cả những việc còn chờ kiểm chứng trên simulator.
 
@@ -10,7 +10,7 @@
 
 | Phần việc | Người phụ trách đề xuất | Đang sửa | Việc tiếp theo |
 |---|---|---|---|
-| PLC và tính toán | Codex | Trống | P01. Sửa hệ số tích lũy, kiểm tra hai cặp thanh ghi ở cuối ca. |
+| PLC và tính toán | Codex | Trống | P00. Thử một trạm nén và kiểm tra đường truyền hai chiều trước P01–P04. |
 | Thiết kế giao diện | Antigravity | Trống | H01. Thử GT2512-WXTBD 1280 × 800 trên bản sao, kiểm tra Logging và Trend trước khi chốt. |
 | Tích hợp và kiểm thử | Người nhận phiên tích hợp | Trống | I01. Dùng một cảnh báo thử xác nhận và mở lại một lượt đã lưu trên GOT. |
 
@@ -31,10 +31,18 @@
 
 ## Công việc còn lại
 
-### PLC và kịch bản
+### P00 · Thử Structured Ladder/FBD trên một trạm
 
-- [ ] **P01** Sửa điện tích lũy, kiểm tra D120 = 114677 W tại 634 CFM sau khi bỏ chặn 625 ở D246. Tại D128 cộng mẫu công suất theo W mỗi 15 phút, đổi ra 0,01 kWh bằng phép chia nguyên `(D128 + 20) / 40`. Đọc BIN32 ở D150 và D156 sau hai ca, mục tiêu lần lượt 90440 và 61499. Lưu ảnh GX Monitor.
-- [ ] **P02** Thêm 8 mức theo giờ ở mục 13 của kế hoạch, đối chiếu 36 bước mỗi lượt. Đồng bộ nguồn tạo Ladder, CSV, project GX và bảng tag. Bổ sung chỉ số đồng hồ điện, nước, khí từng khu và đỉnh công suất toàn mô hình. Giữ riêng kết quả hai ca hợp lệ.
+- [ ] **P00** Tạo Structured Project mới, chọn FXCPU, FX3U/FX3UC, Structured Ladder/FBD. Dùng bản sao GOT. Biên dịch toàn bộ, chạy GX Simulator2 và GT Simulator3. Xem mục 3 và 14 trong kế hoạch.
+- **Structured Ladder** xử lý lệnh M, đồng hồ, bước ổn định, chuyển máy và alarm. **FBD** tính nhu cầu hai nhánh, D100, D120, nước và tích lũy. Dùng chung địa chỉ M/D. Không cần phần mềm trung gian khi chạy.
+- **Thử tay** với nền rèn 300 và tẩy 125 CFM. Mở ở 625, bật M13 còn 525, thử M16 phải bị chặn. Bật M14 còn 425, thử ngay vẫn bị chặn. Chốt một bước rồi thử lại phải chuyển được. Bật M10 lên 525 phải gọi dự phòng. Tắt M10 về 425.
+- **Bằng chứng** gồm kết quả biên dịch, ảnh GX Monitor và GOT lúc chặn, chuyển và gọi dự phòng. Đóng mở lại và chạy đúng chuỗi trước khi đánh dấu đạt. Không ghi đè project cũ.
+- **Tham chiếu** [cách tạo Structured Project cho FX3U](https://dl.mitsubishielectric.com/dl/fa/document/manual/plc_fx/jy997d26001/jy997d26001l.pdf#page=113) và [giới hạn FXCPU](https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh080781eng/sh080781engag.pdf#page=63). CSV cũ dùng để đối chiếu. Nếu bản cài không chạy được sau khi thử riêng D100 và M13, ghi lỗi và dùng bản sao Ladder cũ với cùng bài kiểm tra.
+
+### PLC và kịch bản sau P00
+
+- [ ] **P01** Sửa điện tích lũy, kiểm tra D120 = 114677 W với đầu vào thử 634 CFM, tránh giới hạn D246 của bản cũ. Tại D128 cộng mẫu công suất theo W mỗi 15 phút, đổi ra 0,01 kWh bằng phép chia nguyên `(D128 + 20) / 40`. Đọc BIN32 ở D150 và D156 sau hai ca, mục tiêu lần lượt 90440 và 61499. Lưu ảnh GX Monitor.
+- [ ] **P02** Thêm 8 mức theo giờ ở mục 13 của kế hoạch, đối chiếu 36 bước mỗi lượt. Đồng bộ sơ đồ khối, nhãn M/D, project GX và bảng tag. Bổ sung chỉ số đồng hồ điện, nước, khí từng khu và đỉnh công suất toàn mô hình. Giữ riêng kết quả hai ca hợp lệ.
 - [ ] **P03** Hoàn thành AUTO DEMO và MANUAL TEST. Chặn chuyển máy ở 525 CFM, cho phép ở 425 CFM sau một bước ổn định. Tái rò lên 525 CFM phải gọi dự phòng.
 - [ ] **P04** Thử tải rèn tăng 20 kW lúc 625 CFM. Kiểm tra phát và hồi cảnh báo đỉnh điện, rò khí, nước, PF thấp và vượt công suất khí. Chạy lại lượt sự cố để bắt lỗi cờ cũ.
 
@@ -50,7 +58,7 @@
 - [ ] **I01** Thử sớm User Alarm và Historical Trend Graph. Đóng và mở lại GT Simulator3 rồi tìm đúng ca cũ trên màn hình.
 - [ ] **I02** Nghiệm thu hai lượt chuẩn và lượt sự cố. Kiểm tra nghỉ trưa, lệnh lặp, ca hủy dở, mất kết nối và nhật ký. Đối chiếu PLC, GOT, TXT.
 - [ ] **D01** Chốt bảng tag, bảng alarm, dữ liệu lịch sử, bảng so sánh và chỉ số quản trị. Từ log chỉ ra khu vực, thời điểm và lượng lãng phí của mỗi tiện ích.
-- [ ] **D02** Hoàn thành báo cáo, slide, video demo thật và hướng dẫn mở project. Kiểm tra lại gói nộp từ lần mở mới.
+- [ ] **D02** Hoàn thành báo cáo, slide, video demo thật và hướng dẫn mở project và ảnh các khối. Phân biệt CSV Ladder cũ với project đích. Kiểm tra lại gói nộp từ lần mở mới.
 
 ## Kiểm tra trước khi nộp
 
@@ -96,7 +104,7 @@ Số liệu gốc lấy từ [SIFCO, CA1 và CA2, tr. 71–78](https://www.acade
 
 | Chỉ tiêu trạm trong 8 giờ sản xuất | Before | After | Nguồn kiểm tra |
 |---|---:|---:|---|
-| Điện dự kiến trên PLC | 904,40 kWh | 614,99 kWh | Chờ P01 và P02 xác nhận |
+| Điện dự kiến trên PLC | 904,40 kWh | 614,99 kWh | Chờ P00–P02 xác nhận |
 | Điện tính từ file GOT thử cũ (tải phẳng) | 904,40 kWh | 614,96 kWh | 36 mẫu mỗi lượt, công suất đến 0,01 kW |
 | Điện dự kiến từ log theo giờ mới | 904,35 kWh | 614,95 kWh | Nếu vẫn cắt phần lẻ dưới 0,01 kW |
 | Khí nén | 300.000 ft³ | 204.000 ft³ | File GOT thử |
@@ -110,8 +118,9 @@ Chênh lệch 0,03 kWh ở lượt After đến từ độ phân giải công su
 |---|---|
 | Kế hoạch triển khai và kiểm thử | `SIFCO/Ke_hoach_SIFCO.md` và bản in `SIFCO/output/pdf/Ke_hoach_SIFCO.pdf` |
 | Giả định và số liệu gốc | `KICH_BAN_SIFCO.md`, `SIFCO_Plant_Wide_Assessment.pdf`, `SIFCO/CAA_Measurement_Report_2021.pdf` |
-| PLC | `SIFCO/FX3U_SIFCO.gxw`, `SIFCO/Ladder_SIFCO.csv`, `SIFCO/build_ladder.py` |
-| GOT | `SIFCO/GOT_SIFCO.GTX` |
+| PLC thử P00, dự kiến tạo | `SIFCO/FX3U_SIFCO_SL_FBD.gxw` và bản sao GOT riêng |
+| Bản Ladder cũ để đối chiếu | `SIFCO/FX3U_SIFCO.gxw`, `SIFCO/Ladder_SIFCO.csv`, `SIFCO/build_ladder.py` |
+| GOT thử cũ | `SIFCO/GOT_SIFCO.GTX` |
 | Kiểm tra và đối chiếu | `SIFCO/Historian_GOT/`, `SIFCO/read_history.py`, `SIFCO/Bang_Before_After.csv`, `SIFCO/Bang_Tag_Alarm.md` |
 
 Mô phỏng chạy bằng bộ Mitsubishi. Hai tệp Python hỗ trợ chuẩn bị và kiểm tra ngoại tuyến. Tài liệu `KE_HOACH_FINAL.md` ở thư mục gốc mô tả phương án VTScada cũ. Phiên bản đang triển khai dùng FX3U và GOT2000.
@@ -123,5 +132,6 @@ Mô phỏng chạy bằng bộ Mitsubishi. Hai tệp Python hỗ trợ chuẩn b
 | 15/12/2026 | Codex | Lượt thử có `SIFCO_0001.TXT` và `SIFCO_0002.TXT` trong thư mục lịch sử. Đã kiểm tra đủ bước 0–35. | Kiểm tra công thức tích lũy. |
 | 15/12/2026 | Codex | Rà lại CSV, phát hiện phép chia điện đang dùng 40000 thay vì 40. Ghi kế hoạch và tiêu chí nghiệm thu. | P01 và H01 có thể làm song song. I01 cần phiên simulator riêng. |
 | 15/12/2026 | Codex | Thêm biểu đồ và 8 mức giờ vào kịch bản và kế hoạch mục 13. Hai tổng ngày giữ nguyên, cập nhật đỉnh và tổng sáng, chiều. | P01, P02. Chạy lại hai ca để xác minh. |
+| 15/12/2026 | Codex | Đã cập nhật kế hoạch Structured Ladder/FBD, tách P00 trước P01–P04. Giữ lịch 8 mức và 12 bài nghiệm thu. Chưa chuyển project. | P00 trước, H01 có thể phác giao diện. |
 
 Khi kết thúc phiên, thêm một dòng với ngày, tên, mã việc, kết quả thực tế, bằng chứng và việc tiếp theo. Nếu còn lỗi, ghi cách tái hiện để người nhận có thể tiếp tục ngay.
