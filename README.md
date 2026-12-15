@@ -2,17 +2,28 @@
 
 **Ưu tiên Structured Ladder/FBD cho FX3U.** Việc đầu tiên là thử P00 trên project riêng với một màn GOT. Hai ca từng ghi lịch sử dùng bản Ladder cũ. Bản mới chưa biên dịch hoặc chạy thử.
 
-*Cập nhật ngày 15/12/2026 · Codex · Có thể nhận P00 và phác bố cục H01 song song.*
+*Cập nhật ngày 15/12/2026 · Codex phụ trách giao diện và thao tác Mitsubishi. Antigravity phụ trách logic, code và tính toán.*
 
 Đây là bảng tiến độ chung cho người thực hiện, Codex và Antigravity. Các tên tệp bên dưới tính từ thư mục SCADA trên máy làm đồ án. Kế hoạch chi tiết nằm tại `SIFCO/Ke_hoach_SIFCO.md`. Bảng này theo dõi cả những việc còn chờ kiểm chứng trên simulator.
 
 ## Bàn giao phiên làm việc
 
-| Phần việc | Người phụ trách đề xuất | Đang sửa | Việc tiếp theo |
+| Phần việc | Người phụ trách | Đang sửa | Việc tiếp theo |
 |---|---|---|---|
-| PLC và tính toán | Codex | Trống | P00. Thử một trạm nén và kiểm tra đường truyền hai chiều trước P01–P04. |
-| Thiết kế giao diện | Antigravity | Trống | H01. Thử GT2512-WXTBD 1280 × 800 trên bản sao, kiểm tra Logging và Trend trước khi chốt. |
-| Tích hợp và kiểm thử | Người nhận phiên tích hợp | Trống | I01. Dùng một cảnh báo thử xác nhận và mở lại một lượt đã lưu trên GOT. |
+| Logic PLC, code và số liệu | Antigravity | Trống | Soạn logic và bảng đối chiếu P00. Chuẩn bị công thức P01 và bảng tải P02. |
+| Thiết kế giao diện GOT | Codex | Trống | Chủ trì H01–H04. Thiết kế bốn màn, chọn đối tượng GOT, gắn tag, cấu hình Alarm, Trend và Logging. |
+| Thao tác Mitsubishi và nghiệm thu | Codex | Trống | Dựng P00 trong GX Works2 và GT Designer3, biên dịch, chạy hai simulator, ghi kết quả I01–I02. |
+
+### Bắt đầu ở đây nếu bạn là Antigravity
+
+Đề tài 26 mô phỏng điện, khí nén và nước của khu rèn, khu tẩy và trạm nén SIFCO. FX3U chạy chung Structured Ladder cho điều khiển và FBD cho phép tính. GOT đọc kết quả ở thanh ghi D và ghi lệnh vào bit M. Codex phụ trách thiết kế và dựng GOT bằng GT Designer3. Phần xử lý file và tính toán có thể làm trực tiếp trong workspace.
+
+1. Đọc mục 3, 4, 13 và 14 trong `SIFCO/Ke_hoach_SIFCO.md`, rồi xem `KICH_BAN_SIFCO.md` và `SIFCO/Bang_Tag_Alarm.md`. Bảng tag hiện tại mô tả bản thử. Ghi rõ các địa chỉ mới hoặc thay đổi được đề xuất trước khi Codex gắn đối tượng GOT.
+2. **P00 ưu tiên trước.** Soạn danh sách tiếp điểm và khối FBD theo thứ tự quét. Ghi tên khối, đầu vào, kiểu dữ liệu, kết quả và điều kiện ghi. Tập trung vào M13, M14, M16, M2, M10 và các giá trị D100, D120, M21–M23, M26. Chuỗi thử có một lần bị chặn ở 525 CFM, một lần thử ngay khi vừa xuống 425 CFM, một lần chuyển sau đủ một bước, rồi tái rò để gọi dự phòng.
+3. **P01–P04 tiếp theo.** Chuẩn bị công thức nguyên 32 bit, 8 mức tải theo giờ, logic sự cố và danh sách kết quả kỳ vọng. Hai ca chuẩn có 36 mẫu mỗi ca. D150 dự kiến 90440 và D156 dự kiến 61499, đơn vị 0,01 kWh. Có thể dùng `SIFCO/read_history.py` để đối chiếu file khi Codex gửi log.
+4. **Bàn giao cho giao diện.** Với mỗi tag ảnh hưởng đến GOT, ghi đủ địa chỉ, đọc hoặc ghi, kiểu, hệ số, đơn vị và trạng thái khi nghỉ hoặc khi sự cố. Những địa chỉ đã thống nhất giúp Codex làm Tổng quan, Chi tiết, Trend & Alarm và Before/After song song.
+
+Một lượt bàn giao ghi trong phần nhật ký theo mẫu `Mã việc | File hoặc đoạn logic | Giá trị kỳ vọng | Thao tác trong ứng dụng | Người nhận`. Antigravity ghi **Đã đối chiếu ngoại tuyến** sau khi kiểm tra code hoặc số. Codex ghi **Đã chạy simulator** kèm log hoặc ảnh và kết quả thực tế.
 
 **Quy tắc làm chung**
 
@@ -33,7 +44,8 @@
 
 ### P00 · Thử Structured Ladder/FBD trên một trạm
 
-- [ ] **P00** Tạo Structured Project mới, chọn FXCPU, FX3U/FX3UC, Structured Ladder/FBD. Dùng bản sao GOT. Biên dịch toàn bộ, chạy GX Simulator2 và GT Simulator3. Xem mục 3 và 14 trong kế hoạch.
+- [ ] **P00 · Antigravity** Chuẩn bị danh sách tiếp điểm, khối và kết quả chờ theo mục bàn giao ở trên.
+- [ ] **P00 · Codex** Tạo Structured Project mới, chọn FXCPU, FX3U/FX3UC, Structured Ladder/FBD. Dùng bản sao GOT. Biên dịch toàn bộ, chạy GX Simulator2 và GT Simulator3. Xem mục 3 và 14 trong kế hoạch.
 - **Structured Ladder** xử lý lệnh M, đồng hồ, bước ổn định, chuyển máy và alarm. **FBD** tính nhu cầu hai nhánh, D100, D120, nước và tích lũy. Dùng chung địa chỉ M/D. Không cần phần mềm trung gian khi chạy.
 - **Thử tay** với nền rèn 300 và tẩy 125 CFM. Mở ở 625, bật M13 còn 525, thử M16 phải bị chặn. Bật M14 còn 425, thử ngay vẫn bị chặn. Chốt một bước rồi thử lại phải chuyển được. Bật M10 lên 525 phải gọi dự phòng. Tắt M10 về 425.
 - **Bằng chứng** gồm kết quả biên dịch, ảnh GX Monitor và GOT lúc chặn, chuyển và gọi dự phòng. Đóng mở lại và chạy đúng chuỗi trước khi đánh dấu đạt. Không ghi đè project cũ.
@@ -46,7 +58,7 @@
 - [ ] **P03** Hoàn thành AUTO DEMO và MANUAL TEST. Chặn chuyển máy ở 525 CFM, cho phép ở 425 CFM sau một bước ổn định. Tái rò lên 525 CFM phải gọi dự phòng.
 - [ ] **P04** Thử tải rèn tăng 20 kW lúc 625 CFM. Kiểm tra phát và hồi cảnh báo đỉnh điện, rò khí, nước, PF thấp và vượt công suất khí. Chạy lại lượt sự cố để bắt lỗi cờ cũ.
 
-### Giao diện GT Designer3
+### Giao diện GT Designer3 · Codex chủ trì
 
 - [ ] **H01** Chốt bố cục bốn trang, đơn vị, màu, trạng thái, điều hướng và hiển thị mất kết nối. Kiểm tra phông chữ tiếng Việt trên GT Simulator3.
 - [ ] **H02** Hoàn thiện Tổng quan và Chi tiết khu vực bằng đối tượng GOT gốc. Hiển thị tải của khu rèn, khu tẩy và trạm nén. Thao tác được từ GOT.
@@ -133,5 +145,6 @@ Mô phỏng chạy bằng bộ Mitsubishi. Hai tệp Python hỗ trợ chuẩn b
 | 15/12/2026 | Codex | Rà lại CSV, phát hiện phép chia điện đang dùng 40000 thay vì 40. Ghi kế hoạch và tiêu chí nghiệm thu. | P01 và H01 có thể làm song song. I01 cần phiên simulator riêng. |
 | 15/12/2026 | Codex | Thêm biểu đồ và 8 mức giờ vào kịch bản và kế hoạch mục 13. Hai tổng ngày giữ nguyên, cập nhật đỉnh và tổng sáng, chiều. | P01, P02. Chạy lại hai ca để xác minh. |
 | 15/12/2026 | Codex | Đã cập nhật kế hoạch Structured Ladder/FBD, tách P00 trước P01–P04. Giữ lịch 8 mức và 12 bài nghiệm thu. Chưa chuyển project. | P00 trước, H01 có thể phác giao diện. |
+| 15/12/2026 | Codex | Chốt phân công và đầu vào cụ thể cho Antigravity. | Antigravity soạn logic P00. Codex chủ trì thiết kế H01–H04 và chạy thử trong Mitsubishi. |
 
 Khi kết thúc phiên, thêm một dòng với ngày, tên, mã việc, kết quả thực tế, bằng chứng và việc tiếp theo. Nếu còn lỗi, ghi cách tái hiện để người nhận có thể tiếp tục ngay.
