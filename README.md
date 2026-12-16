@@ -1,5 +1,23 @@
 # Đề tài 26 · SCADA quản lý năng lượng đa nguồn
 
+## Triển khai hiện tại · Ignition, CODESYS và Node-RED
+
+**16/12/2026.** Người thực hiện chốt Ignition, CODESYS và Node-RED cho đề tài 26. Xem kế hoạch hiện hành tại `SIFCO/Ke_hoach_Ignition_Codesys_NodeRED.md` trong workspace.
+
+| Công việc | Người phụ trách | Trạng thái |
+|---|---|---|
+| A01 · Kết nối mẫu | Codex và Antigravity | Đã xác nhận ba phần mềm có trên máy. Chờ tạo project CODESYS mẫu và thử OPC UA hai chiều. |
+| A02 · PLC và bảng tag | Antigravity | Chuyển logic SIFCO sang CODESYS Control Win x64. PLC tính và quyết định trạng thái. |
+| A03 · Lượt sự cố tự động | Antigravity | Soạn flow Node-RED đọc bước và ghi dữ liệu kịch bản qua OPC UA. |
+| A04 · Bốn màn Perspective | Codex | Thiết kế Tổng quan, Chi tiết, Trend & Alarm, Before/After. Dùng component có thể chỉnh sửa. |
+| A05 · Nghiệm thu | Codex và Antigravity | Chạy ba lượt, đọc lại lịch sử, đối chiếu số với kịch bản SIFCO. |
+
+Bàn giao theo mã việc, file đã đổi, kết quả kỳ vọng hoặc thực tế và người nhận. Bước đầu dùng một tag lưu lượng và một lệnh thử trên Ignition. Kiểm tra thêm Node-RED ghi được nhóm kịch bản.
+
+## Hồ sơ tham chiếu · Giai đoạn Mitsubishi
+
+Các dòng dưới đây ghi lại kết quả và phân công của giai đoạn dùng FX3U và GOT. Dùng để tra logic, nguồn số liệu và kết quả kỳ vọng khi chuyển sang CODESYS.
+
 **Ưu tiên Structured Ladder/FBD cho FX3U.** Việc đầu tiên là thử P00 trên project riêng với một màn GOT. Hai ca từng ghi lịch sử dùng bản Ladder cũ. Bản mới chưa biên dịch hoặc chạy thử.
 
 *Cập nhật ngày 15/12/2026 · Codex phụ trách giao diện và thao tác Mitsubishi. Antigravity phụ trách logic, code và tính toán.*
